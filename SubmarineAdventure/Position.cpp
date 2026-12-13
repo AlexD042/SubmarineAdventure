@@ -27,8 +27,12 @@ void Position::displayLevelCamera(Submarine& s) {
 	int submarineRow = s.getRow();
 	int submarineColumn = s.getColumn();
 
-	int startRow = submarineRow - 2;
-	int startColumn = submarineColumn - 2;
+	int submarineCameraRange = s.getCameraRange();
+	std::string border1(submarineCameraRange * 2 + 3, '_');
+	std::string border2(submarineCameraRange * 2 + 3, '-');
+
+	int startRow = submarineRow - (submarineCameraRange / 2);
+	int startColumn = submarineColumn - (submarineCameraRange / 2);
 
 	// checks for if the submarine is close to the edge of the map and corrects starting row or column
 	if (startRow < 0) {
@@ -37,18 +41,18 @@ void Position::displayLevelCamera(Submarine& s) {
 	if (startColumn < 0) {
 		startColumn = 0;
 	}
-	if (startRow > 5) {
-		startRow = 5;
+	if (startRow > 10 - submarineCameraRange) {
+		startRow = 10 - submarineCameraRange;
 	}
-	if (startColumn > 5) {
-		startColumn = 5;
+	if (startColumn > 10 - submarineCameraRange) {
+		startColumn = 10 - submarineCameraRange;
 	}
 
 	std::cout << " Camera View\n";
-	std::cout << "_____________\n";
-	for (int i = 0; i < 5; i++) {
+	std::cout << border1 << '\n';
+	for (int i = 0; i < submarineCameraRange; i++) {
 		std::cout << "| ";
-		for (int j = 0; j < 5; j++) {
+		for (int j = 0; j < submarineCameraRange; j++) {
 			int currentRow = startRow + i;
 			int currentColumn = startColumn + j;
 
@@ -61,7 +65,7 @@ void Position::displayLevelCamera(Submarine& s) {
 		}
 		std::cout << "|\n";
 	}
-	std::cout << "-------------\n";
+	std::cout << border2 << '\n';
 }
 
 char Position::charAt(int row, int column) {

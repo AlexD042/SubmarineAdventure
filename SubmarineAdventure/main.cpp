@@ -13,6 +13,11 @@ int main() {
 	// seed random function
 	std::srand(std::time(0));
 
+	// declare upgrade costs
+	const int OXYGEN_COST = 50;
+	const int STRENGTH_COST = 75;
+	const int CAMERA_COST = 100;
+
 	bool appRunning = true;
 
 	// APP LOOP
@@ -94,7 +99,7 @@ int main() {
 			map[1][0].addLever(2, 4, 2);
 
 			currentArea->displayLevelCamera(s);
-			std::cout << "Oxygen: " << s.getOxygen() << "/50\n\n";
+			std::cout << "Oxygen: " << s.getOxygen() << '/' << s.getMaxOxygen() << "\n\n";
 
 			// GAME LOOP
 			while (isRunning) {
@@ -161,14 +166,14 @@ int main() {
 						std::cout << "You can't move into an obstacle! Try again!\n";
 					}
 					else if (currentArea->charAt(submarineRow - 1, submarineColumn) == 'O') {
-						s.setOxygen(50);
+						s.setOxygen(s.getMaxOxygen());
 						s.moveUp();
 						std::system("cls");
 						currentArea->displayLevelCamera(s);
 					}
-					else if (submarineRow == 1 && currentAreaRow == 0) {
+					else if (submarineRow == 1 && currentAreaRow == 0) { // SUBMARINE RESURFACED
 						s.moveUp();
-						s.setOxygen(50);
+						s.setOxygen(s.getMaxOxygen());
 						std::system("cls");
 						currentArea->displayLevelCamera(s);
 						std::cout << "You reached the surface!\n";
@@ -190,6 +195,82 @@ int main() {
 							std::cout << "Earnings this descent: $" << tempEarnings << "\n\n";
 						}
 						std::cout << "Total Earnings: $" << s.getTotalEarnings() << "\n\n";
+
+						std::string purchaseChoice;
+						std::cout << "Purchase Upgrade? (y/n): ";
+						std::cin >> purchaseChoice;
+						while (purchaseChoice != "Y" && purchaseChoice != "y" && purchaseChoice != "N" && purchaseChoice != "n") {
+							std::cout << "Invalid choice. Purchase Upgrade? (y/n): ";
+							std::cin >> purchaseChoice;
+						}
+
+						bool shop = false;
+						while (purchaseChoice == "y" || purchaseChoice == "Y") {
+							shop = true;
+							std::system("cls");
+							std::cout << "\nTotal Earnings: $" << s.getTotalEarnings() << "\n";
+							std::cout << "Available Upgrades:\n";
+							std::cout << "1. Oxygen (+10) - $" << OXYGEN_COST << "\n";
+							std::cout << "2. Strength (+1) - $" << STRENGTH_COST << "\n";
+							if (s.getCameraRange() < 10) {
+								std::cout << "3. Camera Range (+1) - $" << CAMERA_COST << "\n";
+							}
+							std::cout << "4. Exit Shop\n";
+							std::cout << "Choose: ";
+
+							std::string upgradeChoice;
+							std::cin >> upgradeChoice;
+
+							if (upgradeChoice == "1") {
+								if (s.getTotalEarnings() >= OXYGEN_COST) {
+									s.setTotalEarnings(s.getTotalEarnings() - OXYGEN_COST);
+									s.setMaxOxygen(s.getMaxOxygen() + 10);
+									s.setOxygen(s.getMaxOxygen());
+									std::cout << "Max oxygen increased to " << s.getMaxOxygen() << "!\n";
+								}
+								else {
+									std::cout << "Not enough money!\n";
+								}
+							}
+							else if (upgradeChoice == "2") {
+								if (s.getTotalEarnings() >= STRENGTH_COST) {
+									s.setTotalEarnings(s.getTotalEarnings() - STRENGTH_COST);
+									s.setStrength(s.getStrength() + 1);
+									std::cout << "Strength increased to " << s.getStrength() << "!\n";
+								}
+								else {
+									std::cout << "Not enough money!\n";
+								}
+							}
+							else if (upgradeChoice == "3" && s.getCameraRange() < 10) {
+								if (s.getTotalEarnings() >= CAMERA_COST) {
+									s.setTotalEarnings(s.getTotalEarnings() - CAMERA_COST);
+									s.setCameraRange(s.getCameraRange() + 1);
+									std::cout << "Camera range increased to " << s.getCameraRange() << "!\n";
+								}
+								else {
+									std::cout << "Not enough money!\n";
+								}
+							}
+							else if (upgradeChoice == "4") {
+								break;
+							}
+							else {
+								std::cout << "Invalid choice.\n";
+							}
+
+							std::cout << "\nPurchase another upgrade? (y/n): ";
+							std::cin >> purchaseChoice;
+							while (purchaseChoice != "Y" && purchaseChoice != "y" && purchaseChoice != "N" && purchaseChoice != "n") {
+								std::cout << "Invalid choice. Purchase another upgrade? (y/n): ";
+								std::cin >> purchaseChoice;
+							}
+						}
+
+						if (shop || purchaseChoice == "N" || purchaseChoice == "n") {
+							std::system("cls");
+							currentArea->displayLevelCamera(s);
+						}
 					}
 					else {
 						s.setOxygen(s.getOxygen() - 1);
@@ -197,7 +278,7 @@ int main() {
 						std::system("cls");
 						currentArea->displayLevelCamera(s);
 					}
-					std::cout << "Oxygen: " << s.getOxygen() << "/50\n\n";
+					std::cout << "Oxygen: " << s.getOxygen() << '/' << s.getMaxOxygen() << "\n\n";
 				}
 				// Move left
 				else if (move == "A") {
@@ -220,7 +301,7 @@ int main() {
 						std::cout << "You can't move into an obstacle! Try again!\n";
 					}
 					else if (currentArea->charAt(submarineRow, submarineColumn - 1) == 'O') {
-						s.setOxygen(50);
+						s.setOxygen(s.getMaxOxygen());
 						s.moveLeft();
 						std::system("cls");
 						currentArea->displayLevelCamera(s);
@@ -231,7 +312,7 @@ int main() {
 						std::system("cls");
 						currentArea->displayLevelCamera(s);
 					}
-					std::cout << "Oxygen: " << s.getOxygen() << "/50\n\n";
+					std::cout << "Oxygen: " << s.getOxygen() << '/' << s.getMaxOxygen() << "\n\n";
 				}
 				// Move down
 				else if (move == "S") {
@@ -254,7 +335,7 @@ int main() {
 						std::cout << "You can't move into an obstacle! Try again!\n";
 					}
 					else if (currentArea->charAt(submarineRow + 1, submarineColumn) == 'O') {
-						s.setOxygen(50);
+						s.setOxygen(s.getMaxOxygen());
 						s.moveDown();
 						std::system("cls");
 						currentArea->displayLevelCamera(s);
@@ -265,7 +346,7 @@ int main() {
 						std::system("cls");
 						currentArea->displayLevelCamera(s);
 					}
-					std::cout << "Oxygen: " << s.getOxygen() << "/50\n\n";
+					std::cout << "Oxygen: " << s.getOxygen() << '/' << s.getMaxOxygen() << "\n\n";
 				}
 				// Move right
 				else if (move == "D") {
@@ -288,7 +369,7 @@ int main() {
 						std::cout << "You can't move into an obstacle! Try again!\n";
 					}
 					else if (currentArea->charAt(submarineRow, submarineColumn + 1) == 'O') {
-						s.setOxygen(50);
+						s.setOxygen(s.getMaxOxygen());
 						s.moveRight();
 						std::system("cls");
 						currentArea->displayLevelCamera(s);
@@ -299,7 +380,7 @@ int main() {
 						std::system("cls");
 						currentArea->displayLevelCamera(s);
 					}
-					std::cout << "Oxygen: " << s.getOxygen() << "/50\n\n";
+					std::cout << "Oxygen: " << s.getOxygen() << '/' << s.getMaxOxygen() << "\n\n";
 				}
 				// Inspecting move
 				else if (move == "INSPECT") {
@@ -373,7 +454,7 @@ int main() {
 					}
 					std::system("cls");
 					currentArea->displayLevelCamera(s);
-					std::cout << "Oxygen: " << s.getOxygen() << "/50\n\n";
+					std::cout << "Oxygen: " << s.getOxygen() << '/' << s.getMaxOxygen() << "\n\n";
 
 					std::cout << "You inspect the area around your submarine...\n\n";
 					if (!foundSomething) {
