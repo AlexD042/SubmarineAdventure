@@ -22,10 +22,20 @@ struct Lever {
 	Lever(int r, int c, int i, bool a) : row(r), column(c), index(i), isActivated(a) {}
 };
 
+struct BreakableWall {
+	int row;
+	int column;
+	int durability;
+
+	BreakableWall(int r, int c, int d) : row(r), column(c), durability(d) {}
+};
+
 class Position {
 private:
 	std::vector<Lever> levers;
 	std::vector<Door> doors;
+
+	std::vector<BreakableWall> breakableWalls;
 
 	char levelArea[10][10];
 
@@ -48,4 +58,7 @@ public:
 	void addLever(int row, int column, int index);
 	int getDoorIndex(int row, int column);
 	std::string toggleLever(int row, int column);
+
+	void addBreakableWall(int row, int column, int durability);
+	int getWallDurability(int row, int column);
 };

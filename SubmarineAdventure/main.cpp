@@ -98,6 +98,8 @@ int main() {
 			map[1][0].addDoor(8, 3, 2);
 			map[1][0].addLever(2, 4, 2);
 
+			map[0][2].addBreakableWall(9, 8, 3);
+
 			currentArea->displayLevelCamera(s);
 			std::cout << "Oxygen: " << s.getOxygen() << '/' << s.getMaxOxygen() << "\n\n";
 
@@ -194,7 +196,13 @@ int main() {
 
 							std::cout << "Earnings this descent: $" << tempEarnings << "\n\n";
 						}
-						std::cout << "Total Earnings: $" << s.getTotalEarnings() << "\n\n";
+
+						std::cout << "----- Submarine Stats -----\n";
+						std::cout << "Total Earnings:  $" << s.getTotalEarnings() << "\n";
+						std::cout << "Max Oxygen:      " << s.getMaxOxygen() << "\n";
+						std::cout << "Strength:        " << s.getStrength() << "\n";
+						std::cout << "Camera Range:    " << s.getCameraRange() << "\n";
+						std::cout << "---------------------------\n\n";
 
 						std::string purchaseChoice;
 						std::cout << "Purchase Upgrade? (y/n): ";
@@ -448,6 +456,19 @@ int main() {
 									std::string leverMessage = currentArea->toggleLever(currentRow, currentColumn);
 
 									outputMessage.push_back(leverMessage);
+								}
+								// Inspecting a breakable wall (X)
+								else if (inspectedChar == 'X') {
+									foundSomething = true;
+									int durability = currentArea->getWallDurability(currentRow, currentColumn);
+
+									if (s.getStrength() >= durability) {
+										currentArea->setCharAt(currentRow, currentColumn, ' ');
+										outputMessage.push_back(" - You broke through a wall!");
+									}
+									else {
+										outputMessage.push_back(" - This wall has a durability of " + std::to_string(durability) + ". (Requires strength " + std::to_string(durability) + ")");
+									}
 								}
 							}
 						}

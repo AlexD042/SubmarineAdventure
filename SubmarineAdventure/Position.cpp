@@ -78,7 +78,7 @@ void Position::setCharAt(int row, int column, char newChar) {
 
 bool Position::isObstacle(int row, int column) {
 	char c = charAt(row, column);
-	return (c == '#' || c == '*' || c == '^' || c == '|' || c == '\\' || c == '/');
+	return (c == '#' || c == '*' || c == '^' || c == '|' || c == '\\' || c == '/' || c == 'X');
 }
 
 void Position::addDoor(int row, int column, int index) {
@@ -130,4 +130,16 @@ int Position::getDoorIndex(int row, int column) {
 		}
 	}
 	return -1;
+}
+
+void Position::addBreakableWall(int row, int column, int durability) {
+	breakableWalls.push_back(BreakableWall(row, column, durability));
+}
+int Position::getWallDurability(int row, int column) {
+	for (BreakableWall& w : breakableWalls) {
+		if (w.row == row && w.column == column) {
+			return w.durability;
+		}
+	}
+	return 1;
 }
