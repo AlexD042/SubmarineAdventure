@@ -123,6 +123,18 @@ std::string Position::toggleLever(int r, int c) {
 	return "";
 }
 
+const std::vector<Lever>& Position::getLevers() const { 
+	return levers; 
+}
+
+void Position::setLeverState(int index, bool activated) {
+	for (Lever& l : levers) {
+		if (l.index == index) {
+			l.isActivated = activated;
+		}
+	}
+}
+
 int Position::getDoorIndex(int row, int column) {
 	for (Door& d : doors) {
 		if (d.row == row && d.column == column) {

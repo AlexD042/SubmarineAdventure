@@ -58,6 +58,8 @@ public:
 	void addLever(int row, int column, int index);
 	int getDoorIndex(int row, int column);
 	std::string toggleLever(int row, int column);
+	const std::vector<Lever>& getLevers() const;
+	void setLeverState(int index, bool activated);
 
 	void addBreakableWall(int row, int column, int durability);
 	int getWallDurability(int row, int column);

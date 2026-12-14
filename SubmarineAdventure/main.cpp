@@ -8,6 +8,10 @@
 #include <cstdlib>
 #include <ctime>
 #include <limits>
+#include <fstream>
+
+bool saveGame(const std::string& filename, Submarine& s, int areaRow, int areaCol, Position map[2][3], std::vector<Treasure>& possibleTreasures);
+bool loadGame(const std::string& filename, Submarine& s, int& areaRow, int& areaCol, Position map[2][3], std::vector<Treasure>& possibleTreasures);
 
 int main() {
 	// seed random function
@@ -25,19 +29,20 @@ int main() {
 		std::cout << "*******************************\n";
 		std::cout << "Welcome to Submarine Adventure!\n";
 		std::cout << "*******************************\n\n";
-		std::cout << "1. Start Game\n";
-		std::cout << "2. Quit Game\n\n";
-		std::cout << "Enter choice (enter either '1' or '2'): ";
+		std::cout << "1. New Game\n";
+		std::cout << "2. Load Game\n";
+		std::cout << "3. Quit Game\n\n";
+		std::cout << "Enter choice (1, 2, or 3): ";
 
 		std::string menuChoice;
 		std::cin >> menuChoice;
 
-		if (menuChoice == "2") {
+		if (menuChoice == "3") {
 			std::cout << "Thanks for playing!\n";
 			appRunning = false;
 			break;
 		}
-		else if (menuChoice == "1") {
+		else if (menuChoice == "1" || menuChoice == "2") {
 
 			std::system("cls");
 
@@ -99,6 +104,17 @@ int main() {
 			map[1][0].addLever(2, 4, 2);
 
 			map[0][2].addBreakableWall(9, 8, 3);
+
+			// Loading save file
+			if (menuChoice == "2") {
+				if (loadGame("savegame.txt", s, currentAreaRow, currentAreaColumn, map, possibleTreasures)) {
+					currentArea = &map[currentAreaRow][currentAreaColumn];
+					std::cout << "Save file loaded!\n\n";
+				}
+				else {
+					std::cout << "No save file found. Starting a new game.\n\n";
+				}
+			}
 
 			currentArea->displayLevelCamera(s);
 			std::cout << "Oxygen: " << s.getOxygen() << '/' << s.getMaxOxygen() << "\n\n";
@@ -278,6 +294,39 @@ int main() {
 						if (shop || purchaseChoice == "N" || purchaseChoice == "n") {
 							std::system("cls");
 							currentArea->displayLevelCamera(s);
+						}
+
+						// Option to save your game
+						std::string saveChoice;
+						std::cout << "Save Game? (y/n): ";
+						std::cin >> saveChoice;
+						while (saveChoice != "Y" && saveChoice != "y" && saveChoice != "N" && saveChoice != "n") {
+							std::cout << "Invalid choice. Save Game? (y/n): ";
+							std::cin >> saveChoice;
+						}
+
+						if (saveChoice == "y" || saveChoice == "Y") {
+							if (saveGame("savegame.txt", s, currentAreaRow, currentAreaColumn, map, possibleTreasures)) {
+								std::cout << "Game saved!\n\n";
+							}
+							else {
+								std::cout << "Error: Could not save game.\n\n";
+							}
+						}
+						
+						// Option to quite the game
+						std::string quitChoice;
+						std::cout << "Quit to Main Menu? (y/n): ";
+						std::cin >> quitChoice;
+						while (quitChoice != "Y" && quitChoice != "y" && quitChoice != "N" && quitChoice != "n") {
+							std::cout << "Invalid choice. Quit to Main Menu? (y/n): ";
+							std::cin >> quitChoice;
+						}
+
+						if (quitChoice == "y" || quitChoice == "Y") {
+							std::system("cls");
+							isRunning = false;
+							break;
 						}
 					}
 					else {
@@ -497,4 +546,96 @@ int main() {
 	}
 
 	return 0;
+}
+
+bool saveGame(const std::string& filename, Submarine& s, int areaRow, int areaCol, Position map[2][3], std::vector<Treasure>& possibleTreasures) {
+	std::ofstream out(filename);
+	if (!out.is_open()) {
+		return false;
+	}
+		
+	// Save position, stats, and money
+	out << areaRow << ' ' << areaCol << ' ' << s.getRow() << ' ' << s.getColumn() << '\n';
+	out << s.getOxygen() << ' ' << s.getMaxOxygen() << ' ' << s.getStrength() << ' ' << s.getCameraRange() << ' ' << s.getTotalEarnings() << '\n';
+
+	// Save remaining possible treasures
+	out << possibleTreasures.size() << '\n';
+	for (Treasure& t : possibleTreasures) {
+		out << t.getValue() << ' ' << t.getName() << '\n';
+	}
+
+	// Save all 6 10x10 maps
+	for (int areaRow = 0; areaRow < 2; areaRow++) {
+		for (int areaColumn = 0; areaColumn < 3; areaColumn++) {
+			for (int row = 0; row < 10; row++) {
+				for (int column = 0; column < 10; column++) {
+					out.put(map[areaRow][areaColumn].charAt(row, column));
+				}
+				out.put('\n');
+			}
+			// Save lever activation states for this area
+			const auto& levers = map[areaRow][areaColumn].getLevers();
+			out << levers.size() << '\n';
+			for (const Lever& l : levers) {
+				out << l.index << ' ' << l.isActivated << '\n';
+			}
+		}
+	}
+	return true;
+}
+
+bool loadGame(const std::string& filename, Submarine& s, int& areaRow, int& areaCol, Position map[2][3], std::vector<Treasure>& possibleTreasures) {
+	std::ifstream in(filename);
+	if (!in.is_open()) {
+		return false;
+	}
+
+	// Set position, stats, and money
+	int submarineRow, submarineCol, oxygen, maxOxygen, strength, cameraRange, money;
+	in >> areaRow >> areaCol >> submarineRow >> submarineCol;
+	in >> oxygen >> maxOxygen >> strength >> cameraRange >> money;
+	s.setRow(submarineRow);
+	s.setColumn(submarineCol);
+	s.setMaxOxygen(maxOxygen);
+	s.setOxygen(oxygen);
+	s.setStrength(strength);
+	s.setCameraRange(cameraRange);
+	s.setTotalEarnings(money);
+
+	// Set remaining possible treasures
+	int treasureCount;
+	in >> treasureCount;
+	in.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+	possibleTreasures.clear();
+	for (int i = 0; i < treasureCount; i++) {
+		int val;
+		std::string name;
+		in >> val;
+		in.ignore();
+		std::getline(in, name);
+		possibleTreasures.push_back(Treasure(name, val));
+	}
+
+	// Set maps
+	for (int areaRow = 0; areaRow < 2; areaRow++) {
+		for (int areaColumn = 0; areaColumn < 3; areaColumn++) {
+			for (int row = 0; row < 10; row++) {
+				std::string line;
+				std::getline(in, line);
+				for (int column = 0; column < 10 && column < (int)line.size(); column++) {
+					map[areaRow][areaColumn].setCharAt(row, column, line[column]);
+				}
+			}
+			int leverCount;
+			in >> leverCount;
+			for (int i = 0; i < leverCount; i++) {
+				int index;
+				bool active;
+				in >> index >> active;
+				map[areaRow][areaColumn].setLeverState(index, active);
+			}
+			in.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+		}
+	}
+	return true;
 }
